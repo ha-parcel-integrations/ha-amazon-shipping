@@ -383,3 +383,39 @@ async def test_untrack_parcel_without_a_loaded_entry_leaves_the_store_alone(hass
     await _call(hass, "untrack_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE})
 
     assert entry.options[CONF_PARCELS] == []
+
+
+async def test_untrack_parcel_without_a_loaded_entry_forgets_the_contents(
+    hass, hass_storage
+):
+    entry = await _setup(hass, [ACTIVE_CODE])
+    await _call(
+        hass,
+        "update_contents",
+        {CONF_TRACKING_CODE: ACTIVE_CODE, "contents": "Running shoes"},
+    )
+    store = entry.runtime_data.coordinator.contents_store
+    await store._store.async_save(store._data_to_save())
+    key = STORE_KEY % entry.entry_id
+    assert hass_storage[key]["data"]["by_code"] == {ACTIVE_CODE: "Running shoes"}
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+
+    await hass.services.async_call(
+        DOMAIN, "untrack_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE}, blocking=True
+    )
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
+    await hass.async_block_till_done()
+
+    assert entry.options[CONF_PARCELS] == []
+    assert hass_storage[key]["data"]["by_code"] == {}
+
+    # The entry loads again later, reading its file afresh.
+    entry.mock_state(hass, ConfigEntryState.LOADED)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    with patch(
+        f"{CLIENT}.async_get_parcel", new=AsyncMock(return_value=active_sample())
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    await _call(hass, "track_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE})
+    assert _contents(entry, ACTIVE_CODE) is None
