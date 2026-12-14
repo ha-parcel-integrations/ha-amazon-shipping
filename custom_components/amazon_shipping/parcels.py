@@ -111,7 +111,7 @@ _unmapped_statuses_logged: set[str] = set()
 
 
 def warn_once(key: str, detail: str) -> None:
-    """Log a pre-1.0 unknown once per session, with a copy-paste issue link.
+    """Log an unconfirmed unknown once per session, with a copy-paste issue link.
 
     ``detail`` carries keys and codes only — never a value that could hold PII.
     """

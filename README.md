@@ -15,7 +15,7 @@ A custom Home Assistant integration that tracks [Amazon Shipping](https://track.
 
 This is not an Amazon account integration: it does not read your Amazon orders. A tracking code that belongs to a normal Amazon order is not served by this tracker and shows `unknown`.
 
-> **Pre-1.0.** Built from eight delivered or in-flight parcels. Failed delivery attempts, returns, pickup points and customs have not been seen yet, so those statuses are recognised by their wording and the integration logs one warning when it relies on that. If a status cannot be mapped at all the parcel shows `unknown` and one warning is logged. A warning names the kind of code and the code itself, never any personal data. Please [open an issue](https://github.com/ha-parcel-integrations/ha-amazon-shipping/issues/new?template=unrecognised_status.yml) when you see it.
+> **Not everything is confirmed yet.** Built from eight delivered or in-flight parcels. Failed delivery attempts, returns, pickup points and customs have not been seen yet, so those statuses are recognised by their wording and the integration logs one warning when it relies on that. If a status cannot be mapped at all the parcel shows `unknown` and one warning is logged. A warning names the kind of code and the code itself, never any personal data. Please [open an issue](https://github.com/ha-parcel-integrations/ha-amazon-shipping/issues/new?template=unrecognised_status.yml) when you see it.
 
 ## Contents
 
